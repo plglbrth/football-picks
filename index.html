@@ -3,269 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Football picks launcher</title>
-<meta name="claude:search" content="A launcher for a repeatable football betting analysis. Pick leagues, bet types, factors and a kick-off date and time window, then copy a ready-made brief to paste into Claude, which returns picks with percentage confidence ratings. Styled like a floodlit pitch with chalk lines. Also known as a bet slip builder or tips request form.">
+<title>Saturday 3pm picks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0c1a12);--ink:light-dark(#0f1f15,#eef3ec);--pitch:#1f6b3a;--pitch2:#185730;--chalk:#ffffff;--acc:#ffd200;--card:light-dark(#ffffff,#13261a);--line:light-dark(#d6ddd2,#2a4433);--mute:light-dark(#4b5c50,#a9b9ad)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0c1a12);--ink:light-dark(#0f1f15,#eef3ec);--pitch:#1f6b3a;--pitch2:#185730;--chalk:#fff;--acc:#ffd200;--card:light-dark(#fff,#13261a);--line:light-dark(#d6ddd2,#2a4433);--mute:light-dark(#4b5c50,#a9b9ad);--hi:#1f9d55;--mid:#d39b00;--lo:#d64545}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
-h2{font-size:20px;font-weight:700;margin-bottom:12px}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:22px;font-weight:800;margin-bottom:12px}h3{font-size:17px;font-weight:700;margin-bottom:8px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button,input{font:inherit}
+button,input,select{font:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+pre,.scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <style>
-header{background:repeating-linear-gradient(90deg,var(--pitch) 0 80px,var(--pitch2) 80px 160px);color:var(--chalk);position:relative;overflow:hidden}
-header .wrap{padding-block:36px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
-header h1{font-size:clamp(32px,5vw,50px);font-weight:800}
-header p{margin:12px 0 0;max-width:56ch;color:#e3efe6}
-header svg{width:100%;height:auto;max-height:190px}
+header{background:repeating-linear-gradient(90deg,var(--pitch) 0 80px,var(--pitch2) 80px 160px);color:var(--chalk)}
+header .wrap{padding-block:28px 24px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+header p{margin:10px 0 0;max-width:60ch;color:#e3efe6}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:14px}
+.tag b{color:var(--acc);font-weight:600}
+header svg{width:100%;height:auto;max-height:170px}
 @media(max-width:720px){header .wrap{grid-template-columns:1fr}header svg{display:none}}
-</style>
-<header>
+</style><header>
   <div class="wrap">
     <div>
-      <h1>Football picks launcher</h1>
-      <p>Choose the leagues, bets and kick-off window. Copy the brief, paste it into a new Claude chat, and get back picks with a confidence rating for each.</p>
+      <h1>Saturday 3pm picks</h1>
+      <p>Picks for every 3pm kick-off, each with a confidence rating, researched by Claude from current form and goals data.</p>
+      <div class="meta"><span class="tag" id="lastrun"></span></div>
     </div>
     <svg viewBox="0 0 320 190" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3">
-      <rect x="6" y="6" width="308" height="178" opacity=".9"/>
-      <line x1="160" y1="6" x2="160" y2="184" opacity=".9"/>
-      <circle cx="160" cy="95" r="34" opacity=".9"/>
-      <rect x="6" y="50" width="48" height="90" opacity=".9"/>
-      <rect x="266" y="50" width="48" height="90" opacity=".9"/>
-      <circle cx="160" cy="95" r="3" fill="#fff"/>
+      <rect x="6" y="6" width="308" height="178"/><line x1="160" y1="6" x2="160" y2="184"/><circle cx="160" cy="95" r="34"/>
+      <rect x="6" y="50" width="48" height="90"/><rect x="266" y="50" width="48" height="90"/><circle cx="160" cy="95" r="3" fill="#fff"/>
       <circle cx="238" cy="70" r="13" fill="#ffd200" stroke="#0f1f15" stroke-width="2"/>
     </svg>
   </div>
-</header>
-
-<style>
-main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:24px 40px}
-@media(max-width:860px){main .wrap{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-.stackcol{display:grid;gap:20px;align-content:start}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label.f{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
-input[type=date],input[type=time]{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer}
-.chk:hover{background:color-mix(in srgb,var(--pitch) 10%,transparent)}
-.chk input{width:20px;height:20px;accent-color:var(--pitch);flex:none}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.pill{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;font-size:14px}
-.pill:hover{border-color:var(--pitch)}
-.range{display:flex;gap:12px;align-items:center}
-.range input{flex:1;accent-color:var(--pitch);min-height:44px}
-.range output{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;min-width:3.2ch;text-align:right}
-.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
-</style>
-<main>
-  <div class="wrap">
-    <div class="stackcol">
-      <section class="card">
-        <h2>Kick-off window</h2>
-        <div class="presets">
-          <button class="pill" data-p="sat3">Today 3pm only</button>
-          <button class="pill" data-p="today">All of today</button>
-          <button class="pill" data-p="wknd">This weekend</button>
-        </div>
-        <div class="grid2">
-          <label class="f">From date<input type="date" id="d1"></label>
-          <label class="f">To date<input type="date" id="d2"></label>
-          <label class="f">Earliest kick-off<input type="time" id="t1" value="15:00"></label>
-          <label class="f">Latest kick-off<input type="time" id="t2" value="15:00"></label>
-        </div>
-        <p class="hint">Times are UK time.</p>
-      </section>
-
-      <section class="card">
-        <h2>Leagues</h2>
-        <div class="checks" id="leagues"></div>
-      </section>
-
-      <section class="card">
-        <h2>Bets to include</h2>
-        <div class="checks" id="bets"></div>
-      </section>
-
-      <section class="card">
-        <h2>What to analyse</h2>
-        <div class="checks" id="factors"></div>
-      </section>
-
-      <section class="card">
-        <h2>Minimum confidence to list</h2>
-        <div class="range"><input type="range" id="minc" min="40" max="85" step="5" value="50" aria-label="Minimum confidence"><output id="mincv">50%</output></div>
-        <p class="hint">Picks below this are left out of the shortlists but still shown in the full fixture table.</p>
-      </section>
-    </div>
-
-<style>
-.brief{position:sticky;top:16px;display:grid;gap:14px;align-content:start}
-@media(max-width:860px){.brief{position:static}}
-.brief .card{border-top:6px solid var(--acc)}
-.tiers{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.tiers li{display:flex;gap:10px;align-items:center;font-size:15px}
-.dot{width:14px;height:14px;border-radius:50%;flex:none}
-.sum{font-size:15px;color:var(--mute);margin:0 0 12px}
-textarea{width:100%;min-height:340px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
-.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.btn{background:var(--pitch);color:#fff;border:0;border-radius:8px;min-height:48px;padding:0 22px;font-weight:600;cursor:pointer;font-size:16px}
-.btn:hover{background:var(--pitch2)}
-.btn2{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn2:hover{background:color-mix(in srgb,var(--pitch) 10%,transparent)}
-#msg{font-size:14px;color:var(--mute)}
-.warn{color:#b3261e;font-size:14px;margin:8px 0 0;min-height:1em}
-</style>
-    <aside class="brief">
-      <section class="card">
-        <h2>Your brief</h2>
-        <p class="sum" id="sum"></p>
-        <textarea id="out" readonly aria-label="Generated brief"></textarea>
-        <p class="warn" id="warn"></p>
-        <div class="go">
-          <button class="btn" id="copy">Copy brief</button>
-          <button class="btn btn2" id="reset">Reset</button>
-          <span id="msg" role="status"></span>
-        </div>
-      </section>
-      <section class="card">
-        <h2>Confidence ratings</h2>
-        <ul class="tiers">
-          <li><span class="dot" style="background:#1f9d55"></span>70% or more: strong pick</li>
-          <li><span class="dot" style="background:#e0a800"></span>55 to 69%: fair pick</li>
-          <li><span class="dot" style="background:#d64545"></span>Under 55%: speculative</li>
-        </ul>
-        <p class="hint">The percentage is Claude's estimate of how likely the outcome is, based on the stats it finds. It isn't a guarantee.</p>
-      </section>
-    </aside>
-  </div>
-</main>
-
+</header><style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;padding-block:8px;flex-wrap:wrap;align-items:center}
+.tab{border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 16px;border-radius:8px;cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:var(--pitch);color:#fff}
+nav select{margin-left:auto;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 10px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.key span{display:flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+</style><nav><div class="wrap"><h2 style="margin:0;font-size:18px">Choose a Saturday</h2><select id="runsel" aria-label="Choose a Saturday"></select></div></nav><style>
+.view{padding-block:22px 44px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+.list{border-top:6px solid var(--acc)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .m{font-weight:600}.row .why{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.conf{font-family:Archivo,sans-serif;font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.league{margin-top:22px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;background:color-mix(in srgb,var(--pitch) 8%,var(--card))}
+td .p{font-weight:600;display:block}
+td .s{font-size:13px;color:var(--mute)}
+.notes{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.notes ul{margin:0;padding-left:18px}.notes li{margin:4px 0;font-size:15px}
+.acca{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.acca .big{font-family:Archivo,sans-serif;font-size:36px;font-weight:800}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style><section class="view wrap" id="v-picks">
+  <div class="key" style="margin-bottom:16px"><span><i class="dot" style="background:var(--hi)"></i>70%+ strong</span><span><i class="dot" style="background:var(--mid)"></i>55–69% fair</span><span><i class="dot" style="background:var(--lo)"></i>under 55% speculative</span></div>
+  <div id="picks"><div class="card empty">Loading…</div></div>
+</section><script id="data" type="application/json">[{"avoid": ["Exeter v Rochdale (Exeter games average 1.3 goals)", "Dunfermline v Stenhousemuir", "Bradford v AFC Wimbledon", "Notts County v Plymouth"], "bets": ["res", "btts", "o25"], "date": "2026-12-12", "generated_at": "2026-12-12T14:10:00Z", "leagues": [{"games": [{"away": "Brentford", "home": "Fulham", "picks": {"btts": {"conf": 60, "pick": "Yes"}, "o25": {"conf": 52, "pick": "Under"}, "res": {"conf": 34, "pick": "Draw"}}, "stats": "2.4 / 2.8 goals per game · Fulham: BTTS in last 6, 7 draws"}, {"away": "Newcastle", "home": "Ipswich", "picks": {"btts": {"conf": 60, "pick": "Yes"}, "o25": {"conf": 58, "pick": "Over"}, "res": {"conf": 48, "pick": "Newcastle"}}, "stats": "3.3 / 2.7 · Ipswich conceded in every one of last 6"}, {"away": "Leeds", "home": "Liverpool", "picks": {"btts": {"conf": 57, "pick": "Yes"}, "o25": {"conf": 54, "pick": "Over"}, "res": {"conf": 52, "pick": "Liverpool"}}, "stats": "2.6 / 2.2 · Leeds W4 of last 6"}], "name": "Premier League", "note": "Only three PL games kick off at 3pm."}, {"games": [{"away": "Derby", "home": "Blackburn", "picks": {"btts": {"conf": 52, "pick": "No"}, "o25": {"conf": 50, "pick": "Over"}, "res": {"conf": 50, "pick": "Blackburn"}}, "stats": "3.0 / 2.7 · Derby 0.9 goals scored per game"}, {"away": "Southampton", "home": "Cardiff", "picks": {"btts": {"conf": 66, "pick": "Yes"}, "o25": {"conf": 68, "pick": "Over"}, "res": {"conf": 48, "pick": "Southampton"}}, "stats": "3.6 / 2.9 · Cardiff last 6: 26 goals"}, {"away": "Swansea", "home": "Charlton", "picks": {"btts": {"conf": 56, "pick": "Yes"}, "o25": {"conf": 50, "pick": "Over"}, "res": {"conf": 40, "pick": "Swansea"}}, "stats": "2.5 / 3.0"}, {"away": "Birmingham", "home": "Portsmouth", "picks": {"btts": {"conf": 52, "pick": "No"}, "o25": {"conf": 54, "pick": "Under"}, "res": {"conf": 40, "pick": "Birmingham"}}, "stats": "2.3 / 3.0 · Pompey scored 4 in last 6"}, {"away": "Burnley", "home": "Sheffield Utd", "picks": {"btts": {"conf": 68, "pick": "Yes"}, "o25": {"conf": 56, "pick": "Over"}, "res": {"conf": 46, "pick": "Sheffield Utd"}}, "stats": "2.7 / 3.2 · BTTS in 5 of Blades' last 6"}, {"away": "Bristol City", "home": "West Ham", "picks": {"btts": {"conf": 58, "pick": "No"}, "o25": {"conf": 55, "pick": "Over"}, "res": {"conf": 64, "pick": "West Ham"}}, "stats": "3.4 / 2.7 · Bristol City 3 scored, 16 conceded in last 6"}, {"away": "Millwall", "home": "Wolves", "picks": {"btts": {"conf": 60, "pick": "No"}, "o25": {"conf": 50, "pick": "Under"}, "res": {"conf": 64, "pick": "Wolves"}}, "stats": "2.8 / 3.1 · Wolves conceded 3 in last 6"}], "name": "Championship"}, {"games": [{"away": "AFC Wimbledon", "home": "Bradford", "picks": {"btts": {"conf": 60, "pick": "No"}, "o25": {"conf": 64, "pick": "Under"}, "res": {"conf": 48, "pick": "Bradford"}}, "stats": "1.8 / 2.4"}, {"away": "Bromley", "home": "Doncaster", "picks": {"btts": {"conf": 62, "pick": "Yes"}, "o25": {"conf": 64, "pick": "Over"}, "res": {"conf": 50, "pick": "Doncaster"}}, "stats": "3.0 / 3.3 · Bromley conceded 39 in 17"}, {"away": "Leyton Orient", "home": "Huddersfield", "picks": {"btts": {"conf": 56, "pick": "Yes"}, "o25": {"conf": 52, "pick": "Over"}, "res": {"conf": 50, "pick": "Huddersfield"}}, "stats": "2.8 / 2.8"}, {"away": "Wigan", "home": "Luton", "picks": {"btts": {"conf": 52, "pick": "Yes"}, "o25": {"conf": 54, "pick": "Over"}, "res": {"conf": 58, "pick": "Luton"}}, "stats": "3.4 / 2.4 · Luton unbeaten in 6"}, {"away": "Wycombe", "home": "Mansfield", "picks": {"btts": {"conf": 58, "pick": "Yes"}, "o25": {"conf": 54, "pick": "Over"}, "res": {"conf": 30, "pick": "Draw"}}, "stats": "2.7 / 3.6"}, {"away": "Cambridge", "home": "MK Dons", "picks": {"btts": {"conf": 62, "pick": "Yes"}, "o25": {"conf": 66, "pick": "Over"}, "res": {"conf": 52, "pick": "MK Dons"}}, "stats": "3.2 / 3.0 · MK Dons last 6: 24 goals"}, {"away": "Plymouth", "home": "Notts County", "picks": {"btts": {"conf": 58, "pick": "No"}, "o25": {"conf": 62, "pick": "Under"}, "res": {"conf": 42, "pick": "Notts County"}}, "stats": "2.0 / 2.8"}, {"away": "Blackpool", "home": "Oxford", "picks": {"btts": {"conf": 58, "pick": "No"}, "o25": {"conf": 50, "pick": "Over"}, "res": {"conf": 62, "pick": "Oxford"}}, "stats": "2.9 / 2.7 · Blackpool scored 3 in last 6"}, {"away": "Barnsley", "home": "Peterborough", "picks": {"btts": {"conf": 52, "pick": "Yes"}, "o25": {"conf": 50, "pick": "Over"}, "res": {"conf": 46, "pick": "Peterborough"}}, "stats": "2.6 / 2.9"}], "name": "League One"}, {"games": [{"away": "Northampton", "home": "Barnet", "picks": {"btts": {"conf": 56, "pick": "No"}, "o25": {"conf": 50, "pick": "Under"}, "res": {"conf": 56, "pick": "Barnet"}}, "stats": "3.2 / 1.8"}, {"away": "Accrington", "home": "Bristol Rovers", "picks": {"btts": {"conf": 50, "pick": "No"}, "o25": {"conf": 54, "pick": "Under"}, "res": {"conf": 30, "pick": "Draw"}}, "stats": "2.7 / 2.9"}, {"away": "Crewe", "home": "Cheltenham", "picks": {"btts": {"conf": 62, "pick": "Yes"}, "o25": {"conf": 58, "pick": "Over"}, "res": {"conf": 30, "pick": "Draw"}}, "stats": "3.3 / 2.8 · Crewe last 6: 25 goals"}, {"away": "Newport", "home": "Crawley", "picks": {"btts": {"conf": 50, "pick": "No"}, "o25": {"conf": 54, "pick": "Under"}, "res": {"conf": 30, "pick": "Draw"}}, "stats": "2.5 / 2.9"}, {"away": "Rochdale", "home": "Exeter", "picks": {"btts": {"conf": 64, "pick": "No"}, "o25": {"conf": 70, "pick": "Under"}, "res": {"conf": 50, "pick": "Exeter"}}, "stats": "1.3 / 3.1 · Exeter games average 1.3 goals"}, {"away": "Swindon", "home": "Fleetwood", "picks": {"btts": {"conf": 60, "pick": "No"}, "o25": {"conf": 58, "pick": "Under"}, "res": {"conf": 50, "pick": "Fleetwood"}}, "stats": "2.4 / 2.3 · Swindon scored 3 in last 6"}, {"away": "Gillingham", "home": "Oldham", "picks": {"btts": {"conf": 56, "pick": "No"}, "o25": {"conf": 56, "pick": "Under"}, "res": {"conf": 42, "pick": "Gillingham"}}, "stats": "2.4 / 2.8"}, {"away": "Walsall", "home": "Rotherham", "picks": {"btts": {"conf": 56, "pick": "Yes"}, "o25": {"conf": 50, "pick": "Over"}, "res": {"conf": 40, "pick": "Walsall"}}, "stats": "3.0 / 2.5"}, {"away": "Colchester", "home": "Salford", "picks": {"btts": {"conf": 52, "pick": "No"}, "o25": {"conf": 52, "pick": "Under"}, "res": {"conf": 56, "pick": "Salford"}}, "stats": "2.8 / 2.5"}, {"away": "Port Vale", "home": "Shrewsbury", "picks": {"btts": {"conf": 58, "pick": "Yes"}, "o25": {"conf": 64, "pick": "Over"}, "res": {"conf": 54, "pick": "Port Vale"}}, "stats": "3.1 / 2.5 · Shrewsbury conceded 17 in last 6"}], "name": "League Two"}, {"games": [{"away": "St Mirren", "home": "Dundee Utd", "picks": {"btts": {"conf": 54, "pick": "Yes"}, "o25": {"conf": 62, "pick": "Over"}, "res": {"conf": 56, "pick": "Dundee Utd"}}, "stats": "3.3 / 3.2 · St Mirren lost 5 of last 6"}, {"away": "Aberdeen", "home": "Falkirk", "picks": {"btts": {"conf": 58, "pick": "Yes"}, "o25": {"conf": 52, "pick": "Over"}, "res": {"conf": 52, "pick": "Falkirk"}}, "stats": "2.5 / 3.0"}, {"away": "Dundee", "home": "Kilmarnock", "picks": {"btts": {"conf": 54, "pick": "Yes"}, "o25": {"conf": 60, "pick": "Over"}, "res": {"conf": 46, "pick": "Kilmarnock"}}, "stats": "3.4 / 3.0 · Dundee lost 5 of last 6"}], "name": "Scottish Premiership", "note": "Check kick-off times: one listing shows Kilmarnock v Dundee in the evening."}, {"games": [{"away": "Livingston", "home": "Ayr", "picks": {"btts": {"conf": 58, "pick": "No"}, "o25": {"conf": 56, "pick": "Under"}, "res": {"conf": 58, "pick": "Livingston"}}, "stats": "2.3 / 2.5 · Livingston unbeaten in 6"}, {"away": "Stenhousemuir", "home": "Dunfermline", "picks": {"btts": {"conf": 64, "pick": "No"}, "o25": {"conf": 66, "pick": "Under"}, "res": {"conf": 58, "pick": "Dunfermline"}}, "stats": "1.6 / 2.2 · Dunfermline conceded 2 in last 6"}, {"away": "Queen's Park", "home": "Inverness", "picks": {"btts": {"conf": 60, "pick": "No"}, "o25": {"conf": 52, "pick": "Under"}, "res": {"conf": 62, "pick": "Inverness"}}, "stats": "2.5 / 2.5 · Queen's Park lost 6 in a row"}, {"away": "Morton", "home": "Raith", "picks": {"btts": {"conf": 54, "pick": "Yes"}, "o25": {"conf": 50, "pick": "Under"}, "res": {"conf": 30, "pick": "Draw"}}, "stats": "2.3 / 2.9"}], "name": "Scottish Championship"}, {"games": [{"away": "Ross County", "home": "Alloa", "picks": {"btts": {"conf": 60, "pick": "No"}, "o25": {"conf": 66, "pick": "Over"}, "res": {"conf": 74, "pick": "Ross County"}}, "stats": "2.6 / 4.1 · Ross County 58 scored, 11 conceded"}, {"away": "Queen of the South", "home": "Cove Rangers", "picks": {"btts": {"conf": 56, "pick": "No"}, "o25": {"conf": 58, "pick": "Over"}, "res": {"conf": 58, "pick": "Cove Rangers"}}, "stats": "2.8 / 3.5"}, {"away": "Airdrie", "home": "Montrose", "picks": {"btts": {"conf": 52, "pick": "Yes"}, "o25": {"conf": 54, "pick": "Under"}, "res": {"conf": 30, "pick": "Draw"}}, "stats": "2.9 / 2.5"}, {"away": "Hamilton", "home": "Peterhead", "picks": {"btts": {"conf": 60, "pick": "No"}, "o25": {"conf": 52, "pick": "Under"}, "res": {"conf": 60, "pick": "Hamilton"}}, "stats": "2.5 / 2.7 · Peterhead scored 4 in last 6"}], "name": "Scottish League One", "note": "East Kilbride v East Fife kicks off at 5.30pm, so it's left out."}], "notes": ["This first run was done in chat at 2:10pm, so line-ups and head-to-heads weren't checked.", "Not at 3pm today: Arsenal v Bournemouth, Man City v Chelsea, Celtic v Hibs, Hearts v Motherwell."], "shortlists": {"btts": [{"conf": 68, "match": "Sheffield Utd v Burnley", "pick": "Yes", "why": "BTTS in 5 of Blades' last 6 and 4 of Burnley's"}, {"conf": 66, "match": "Cardiff v Southampton", "pick": "Yes", "why": "Cardiff concede 2 a game and score freely"}, {"conf": 62, "match": "Doncaster v Bromley", "pick": "Yes", "why": "Both leaky; Bromley concede 2.3 a game"}, {"conf": 62, "match": "MK Dons v Cambridge", "pick": "Yes", "why": "Cambridge games average 3 goals"}, {"conf": 62, "match": "Cheltenham v Crewe", "pick": "Yes", "why": "Crewe's last 6 all high-scoring"}, {"conf": 60, "match": "Fulham v Brentford", "pick": "Yes", "why": "BTTS in all of Fulham's last 6"}, {"conf": 60, "match": "Ipswich v Newcastle", "pick": "Yes", "why": "Ipswich concede every game"}], "o25": [{"conf": 68, "match": "Cardiff v Southampton", "pick": "Over 2.5", "why": "Cardiff games average 3.55 goals"}, {"conf": 66, "match": "Alloa v Ross County", "pick": "Over 2.5", "why": "Ross County games average 4.1"}, {"conf": 66, "match": "MK Dons v Cambridge", "pick": "Over 2.5", "why": "24 goals in MK's last 6"}, {"conf": 64, "match": "Doncaster v Bromley", "pick": "Over 2.5", "why": "25 goals in Doncaster's last 6"}, {"conf": 64, "match": "Shrewsbury v Port Vale", "pick": "Over 2.5", "why": "Shrewsbury conceded 17 in last 6"}, {"conf": 62, "match": "Dundee Utd v St Mirren", "pick": "Over 2.5", "why": "Both average over 3 goals a game"}, {"conf": 60, "match": "Kilmarnock v Dundee", "pick": "Over 2.5", "why": "Kilmarnock games average 3.35"}], "res": [{"conf": 74, "match": "Alloa v Ross County", "pick": "Ross County", "why": "15 wins from 17"}, {"conf": 64, "match": "West Ham v Bristol City", "pick": "West Ham", "why": "Bristol City lost 5 of last 6"}, {"conf": 64, "match": "Wolves v Millwall", "pick": "Wolves", "why": "League leaders vs side on 4 straight defeats"}, {"conf": 62, "match": "Oxford v Blackpool", "pick": "Oxford", "why": "One league defeat all season"}, {"conf": 62, "match": "Inverness v Queen's Park", "pick": "Inverness", "why": "Queen's Park lost 6 in a row"}, {"conf": 60, "match": "Peterhead v Hamilton", "pick": "Hamilton", "why": "2nd vs a side scoring 0.8 a game"}]}, "sources": ["footballwebpages.co.uk tables and form guides", "League Two and Scottish Championship / League One tables last updated 5 Dec"], "window": "Saturday 12 December 2026, 3pm"}]</script>
 <script>
 {
-const LEAGUES=[["epl","English Premier League",1],["ech","EFL Championship",1],["el1","EFL League One",1],["el2","EFL League Two",1],["nl","National League",0],["spl","Scottish Premiership",1],["sch","Scottish Championship",1],["sl1","Scottish League One",1],["sl2","Scottish League Two",0]];
-const BETS=[["res","Match result (home / draw / away)",1],["btts","Both teams to score",1],["o25","Over 2.5 goals",1],["u25","Under 2.5 goals",0],["o15","Over 1.5 goals",0],["dc","Double chance",0],["cs","Clean sheet / win to nil",0],["acc","Suggested accumulator (best 4 to 5 legs)",0]];
-const FACTORS=[["form","Recent form (last 6 results)",1],["avg","Goals scored / conceded per game",1],["ha","Home and away form split",1],["h2h","Head-to-head (past meetings)",1],["news","Team news, injuries, confirmed line-ups",1],["players","Key player form (top scorers)",1],["table","League position and motivation",1]];
-const KEY="fpl-settings-v1";
+const BETS=[["res","Match result"],["btts","Both teams to score"],["o25","Over 2.5 goals"],["u25","Under 2.5 goals"],["o15","Over 1.5 goals"],["dc","Double chance"],["cs","Clean sheet / win to nil"],["acc","Suggested accumulator"]];
+const BL=Object.fromEntries(BETS);
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const nice=s=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
+const nice=(s,o)=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",o||{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
+const col=c=>c>=70?"var(--hi)":c>=55?"var(--mid)":"var(--lo)";
+const conf=c=>{c=Number(c);if(!isFinite(c))return"";return'<span class="conf"><i class="dot" style="background:'+col(c)+'"></i>'+Math.round(c)+'%</span>'};
 
-function renderChecks(el,list,group){
-  el.innerHTML=list.map(([k,l,on])=>'<label class="chk"><input type="checkbox" data-g="'+group+'" value="'+k+'"'+(on?" checked":"")+'><span>'+l+'</span></label>').join("");
+let settings={bets:['res','btts','o25']};
+function renderRun(r){
+  if(!r){$("picks").innerHTML='<div class="card empty">No picks yet. The first run lands on Saturday at about 1:10pm.</div>';return}
+  const bets=(r.bets||settings.bets).filter(b=>b!=="acc");
+  let h="";
+  const sl=r.shortlists||{};
+  const lists=Object.keys(sl).filter(k=>Array.isArray(sl[k])&&sl[k].length);
+  if(lists.length){h+='<div class="lists">'+lists.map(k=>'<div class="card list"><h3>'+esc(BL[k]||k)+'</h3>'+sl[k].map(x=>{const c=Number(x.conf)||0;return'<div class="row"><span class="m">'+esc(x.match)+(x.pick?' · '+esc(x.pick):'')+'</span>'+conf(c)+'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,c))+'%;background:'+col(c)+'"></i></div>'+(x.why?'<span class="why">'+esc(x.why)+'</span>':'')+'</div>'}).join("")+'</div>').join("")+'</div>'}
+  if(r.acca&&Array.isArray(r.acca.legs)&&r.acca.legs.length){h+='<div class="card list" style="margin-bottom:24px"><h3>Suggested accumulator</h3><div class="acca"><span class="big">'+esc(Math.round(r.acca.combined))+'%</span><span class="hint" style="margin:0">chance all legs win</span></div>'+r.acca.legs.map(x=>'<div class="row"><span class="m">'+esc(x.match)+' · '+esc(x.pick)+'</span>'+conf(x.conf)+'</div>').join("")+'</div>'}
+  (r.leagues||[]).forEach(L=>{
+    h+='<div class="league"><h2>'+esc(L.name)+'</h2>'+(L.note?'<p class="hint" style="margin:-6px 0 10px">'+esc(L.note)+'</p>':'');
+    if(!L.games||!L.games.length){h+='<div class="card empty">No 3pm games.</div></div>';return}
+    h+='<div class="scroll"><table class="stack"><thead><tr><th>Match</th>'+bets.map(b=>'<th>'+esc(BL[b]||b)+'</th>').join("")+'<th>Key stats</th></tr></thead><tbody>'+
+      L.games.map(g=>'<tr><td><span class="p">'+esc(g.home)+' v '+esc(g.away)+'</span>'+(g.kickoff&&g.kickoff!=="15:00"?'<span class="s">'+esc(g.kickoff)+'</span>':'')+'</td>'+bets.map(b=>{const p=(g.picks||{})[b];return'<td>'+(p?'<span class="p">'+esc(p.pick)+'</span>'+conf(p.conf):'')+'</td>'}).join("")+'<td><span class="s">'+esc(g.stats||"")+'</span></td></tr>').join("")+
+      '</tbody></table></div></div>'});
+  const blocks=[["Games to avoid for goals bets",r.avoid],["Notes and checks",r.notes],["Data freshness",r.sources]].filter(x=>Array.isArray(x[1])&&x[1].length);
+  if(blocks.length)h+='<div class="notes">'+blocks.map(([t,a])=>'<div class="card"><h3>'+t+'</h3><ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join("")+'</div>';
+  h+='<p class="hint" style="margin-top:20px">Statistical estimates, not guarantees. Only stake what you are happy to lose.</p>';
+  $("picks").innerHTML=h;
 }
-renderChecks($("leagues"),LEAGUES,"lg");
-renderChecks($("bets"),BETS,"bt");
-renderChecks($("factors"),FACTORS,"fc");
+function lastLabel(r){if(!r){$("lastrun").textContent="No runs yet";return}
+  const t=r.generated_at?new Date(r.generated_at):null;$("lastrun").textContent="Latest: "+(t&&!isNaN(t)?t.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):nice(r.date))}
 
-const today=iso(new Date());
-$("d1").value=today;$("d2").value=today;
 
-function picked(g,list){
-  const on=[...document.querySelectorAll('input[data-g="'+g+'"]:checked')].map(i=>i.value);
-  return list.filter(x=>on.includes(x[0])).map(x=>x[1]);
-}
-function save(){
-  try{
-    const s={d1:$("d1").value,d2:$("d2").value,t1:$("t1").value,t2:$("t2").value,minc:$("minc").value,on:[...document.querySelectorAll('input[data-g]')].map(i=>[i.dataset.g+":"+i.value,i.checked])};
-    localStorage.setItem(KEY,JSON.stringify(s));
-  }catch(e){}
-}
-function load(){
-  try{
-    const s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s)return;
-    ["t1","t2","minc"].forEach(k=>{if(s[k])$(k).value=s[k]});
-    if(s.d1&&s.d1>=today){$("d1").value=s.d1;$("d2").value=s.d2||s.d1}
-    const m=new Map(s.on||[]);
-    document.querySelectorAll('input[data-g]').forEach(i=>{const k=i.dataset.g+":"+i.value;if(m.has(k))i.checked=m.get(k)});
-  }catch(e){}
-}
-
-function build(){
-  const lg=picked("lg",LEAGUES),bt=picked("bt",BETS),fc=picked("fc",FACTORS);
-  const d1=$("d1").value,d2=$("d2").value||d1,t1=$("t1").value,t2=$("t2").value,mc=$("minc").value;
-  $("mincv").textContent=mc+"%";
-  const when=d1===d2?nice(d1):nice(d1)+" to "+nice(d2);
-  const tw=t1===t2?"kicking off at "+t1:"kicking off between "+t1+" and "+t2;
-  $("sum").textContent=lg.length+" leagues, "+bt.length+" bet types, "+when+", "+tw+" (UK time).";
-  let w="";
-  if(!lg.length)w="Pick at least one league.";else if(!bt.length)w="Pick at least one bet type.";else if(d2<d1)w="The end date is before the start date.";else if(t2<t1)w="The latest kick-off is before the earliest.";
-  $("warn").textContent=w;
-  const sh=[];
-  if(bt.some(b=>b.startsWith("Both")))sh.push("both teams to score");
-  if(bt.some(b=>b.startsWith("Over 2.5")))sh.push("over 2.5 goals");
-  if(bt.some(b=>b.startsWith("Under")))sh.push("under 2.5 goals");
-  if(bt.some(b=>b.startsWith("Over 1.5")))sh.push("over 1.5 goals");
-  if(bt.some(b=>b.startsWith("Clean")))sh.push("clean sheet / win to nil");
-  const acc=bt.some(b=>b.startsWith("Suggested"));
-  const bets=bt.filter(b=>!b.startsWith("Suggested"));
-  const t=[
-"Analyse the UK football fixtures "+tw+" (UK time) on "+when+".",
-"",
-"Leagues to cover:",
-...lg.map(x=>"- "+x),
-"",
-"First, find the full fixture list for that window in each league from a current source. Leave out any game that has been moved outside the window, and list those moved games at the end. If a league has no games in the window, say so.",
-"",
-"For every game, research and weigh:",
-...fc.map(x=>"- "+x),
-"Use current-season data from up-to-date sources. If you can't find something (for example confirmed line-ups before they're announced, or head-to-heads), say so briefly rather than guessing.",
-"",
-"Give your picks for these markets:",
-...bets.map(x=>"- "+x),
-"",
-"Confidence rating: for every pick, give a percentage that is your honest estimate of the probability the outcome happens, plus an icon:",
-"🟢 70% or more (strong) · 🟡 55 to 69% (fair) · 🔴 under 55% (speculative).",
-"Be calibrated: most single-match picks should land between 45% and 75%; reserve 75%+ for clear mismatches.",
-"",
-"Output:",
-"1. One table per league: Match | "+bets.map(b=>b.split(" (")[0]).join(" | ")+" | key stats (avg goals per game for each side, last-6 record). Each pick cell shows the pick, the % and the icon.",
-...(sh.length?["2. A shortlist for each of: "+sh.join(", ")+", ranked by confidence and only including picks at "+mc+"% or above, each with a one-line reason drawn from the stats."]:[]),
-"3. A short list of the most confident match-result picks at "+mc+"% or above.",
-...(acc?["4. A suggested 4 to 5 leg accumulator from the highest-confidence picks, with the combined probability (multiply the legs) shown as a %."]:[]),
-"- Then: games to avoid for goals bets, any kick-off times that need double-checking, and the date each league table you used was last updated.",
-"",
-"Keep the write-up tight: tables and one-line reasons, no long preamble. End with a one-line reminder that these are statistical estimates, not guarantees."
-  ];
-  $("out").value=t.join("\n");
-  save();
-}
-
-document.addEventListener("change",e=>{if(e.target.matches("input"))build()});
-$("minc").addEventListener("input",build);
-document.querySelectorAll(".pill").forEach(b=>b.addEventListener("click",()=>{
-  const n=new Date(),p=b.dataset.p;
-  if(p==="sat3"){$("d1").value=iso(n);$("d2").value=iso(n);$("t1").value="15:00";$("t2").value="15:00"}
-  if(p==="today"){$("d1").value=iso(n);$("d2").value=iso(n);$("t1").value="00:00";$("t2").value="23:59"}
-  if(p==="wknd"){const dow=n.getDay();const start=new Date(n);if(dow>=1&&dow<=4)start.setDate(n.getDate()+(5-dow));
-    const mon=new Date(n);mon.setDate(n.getDate()+((1-dow+7)%7||7));if(dow===1)mon.setDate(n.getDate()+7);
-    $("d1").value=iso(start);$("d2").value=iso(mon);$("t1").value="00:00";$("t2").value="23:59"}
-  build();
-}));
-$("copy").addEventListener("click",async()=>{
-  if($("warn").textContent){$("msg").textContent="Fix the warning first.";return}
-  try{await navigator.clipboard.writeText($("out").value);$("msg").textContent="Copied. Paste it into a new Claude chat."}
-  catch(e){$("out").focus();$("out").select();$("msg").textContent="Press Ctrl+C or Cmd+C to copy."}
-});
-$("reset").addEventListener("click",()=>{
-  try{localStorage.removeItem(KEY)}catch(e){}
-  renderChecks($("leagues"),LEAGUES,"lg");renderChecks($("bets"),BETS,"bt");renderChecks($("factors"),FACTORS,"fc");
-  $("d1").value=iso(new Date());$("d2").value=iso(new Date());$("t1").value="15:00";$("t2").value="15:00";$("minc").value=50;
-  $("msg").textContent="Settings reset.";build();
-});
-
-load();build();
+const RUNS=JSON.parse(document.getElementById('data').textContent).sort((a,b)=>b.date<a.date?-1:1);
+const sel=$('runsel');
+sel.innerHTML=RUNS.map((r,i)=>'<option value="'+i+'">'+esc(nice(r.date,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))+'</option>').join('');
+sel.addEventListener('change',()=>renderRun(RUNS[sel.value]));
+lastLabel(RUNS[0]);renderRun(RUNS[0]);
 }
 </script>
 </body>
