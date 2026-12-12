@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football picks launcher</title>
+<meta name="claude:search" content="A launcher for a repeatable football betting analysis. Pick leagues, bet types, factors and a kick-off date and time window, then copy a ready-made brief to paste into Claude, which returns picks with percentage confidence ratings. Styled like a floodlit pitch with chalk lines. Also known as a bet slip builder or tips request form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0c1a12);--ink:light-dark(#0f1f15,#eef3ec);--pitch:#1f6b3a;--pitch2:#185730;--chalk:#ffffff;--acc:#ffd200;--card:light-dark(#ffffff,#13261a);--line:light-dark(#d6ddd2,#2a4433);--mute:light-dark(#4b5c50,#a9b9ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:20px;font-weight:700;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:repeating-linear-gradient(90deg,var(--pitch) 0 80px,var(--pitch2) 80px 160px);color:var(--chalk);position:relative;overflow:hidden}
+header .wrap{padding-block:36px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+header h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+header p{margin:12px 0 0;max-width:56ch;color:#e3efe6}
+header svg{width:100%;height:auto;max-height:190px}
+@media(max-width:720px){header .wrap{grid-template-columns:1fr}header svg{display:none}}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Football picks launcher</h1>
+      <p>Choose the leagues, bets and kick-off window. Copy the brief, paste it into a new Claude chat, and get back picks with a confidence rating for each.</p>
+    </div>
+    <svg viewBox="0 0 320 190" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3">
+      <rect x="6" y="6" width="308" height="178" opacity=".9"/>
+      <line x1="160" y1="6" x2="160" y2="184" opacity=".9"/>
+      <circle cx="160" cy="95" r="34" opacity=".9"/>
+      <rect x="6" y="50" width="48" height="90" opacity=".9"/>
+      <rect x="266" y="50" width="48" height="90" opacity=".9"/>
+      <circle cx="160" cy="95" r="3" fill="#fff"/>
+      <circle cx="238" cy="70" r="13" fill="#ffd200" stroke="#0f1f15" stroke-width="2"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-block:24px 40px}
+@media(max-width:860px){main .wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stackcol{display:grid;gap:20px;align-content:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input[type=date],input[type=time]{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer}
+.chk:hover{background:color-mix(in srgb,var(--pitch) 10%,transparent)}
+.chk input{width:20px;height:20px;accent-color:var(--pitch);flex:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;font-size:14px}
+.pill:hover{border-color:var(--pitch)}
+.range{display:flex;gap:12px;align-items:center}
+.range input{flex:1;accent-color:var(--pitch);min-height:44px}
+.range output{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;min-width:3.2ch;text-align:right}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+<main>
+  <div class="wrap">
+    <div class="stackcol">
+      <section class="card">
+        <h2>Kick-off window</h2>
+        <div class="presets">
+          <button class="pill" data-p="sat3">Today 3pm only</button>
+          <button class="pill" data-p="today">All of today</button>
+          <button class="pill" data-p="wknd">This weekend</button>
+        </div>
+        <div class="grid2">
+          <label class="f">From date<input type="date" id="d1"></label>
+          <label class="f">To date<input type="date" id="d2"></label>
+          <label class="f">Earliest kick-off<input type="time" id="t1" value="15:00"></label>
+          <label class="f">Latest kick-off<input type="time" id="t2" value="15:00"></label>
+        </div>
+        <p class="hint">Times are UK time.</p>
+      </section>
+
+      <section class="card">
+        <h2>Leagues</h2>
+        <div class="checks" id="leagues"></div>
+      </section>
+
+      <section class="card">
+        <h2>Bets to include</h2>
+        <div class="checks" id="bets"></div>
+      </section>
+
+      <section class="card">
+        <h2>What to analyse</h2>
+        <div class="checks" id="factors"></div>
+      </section>
+
+      <section class="card">
+        <h2>Minimum confidence to list</h2>
+        <div class="range"><input type="range" id="minc" min="40" max="85" step="5" value="50" aria-label="Minimum confidence"><output id="mincv">50%</output></div>
+        <p class="hint">Picks below this are left out of the shortlists but still shown in the full fixture table.</p>
+      </section>
+    </div>
+
+<style>
+.brief{position:sticky;top:16px;display:grid;gap:14px;align-content:start}
+@media(max-width:860px){.brief{position:static}}
+.brief .card{border-top:6px solid var(--acc)}
+.tiers{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.tiers li{display:flex;gap:10px;align-items:center;font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.sum{font-size:15px;color:var(--mute);margin:0 0 12px}
+textarea{width:100%;min-height:340px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{background:var(--pitch);color:#fff;border:0;border-radius:8px;min-height:48px;padding:0 22px;font-weight:600;cursor:pointer;font-size:16px}
+.btn:hover{background:var(--pitch2)}
+.btn2{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn2:hover{background:color-mix(in srgb,var(--pitch) 10%,transparent)}
+#msg{font-size:14px;color:var(--mute)}
+.warn{color:#b3261e;font-size:14px;margin:8px 0 0;min-height:1em}
+</style>
+    <aside class="brief">
+      <section class="card">
+        <h2>Your brief</h2>
+        <p class="sum" id="sum"></p>
+        <textarea id="out" readonly aria-label="Generated brief"></textarea>
+        <p class="warn" id="warn"></p>
+        <div class="go">
+          <button class="btn" id="copy">Copy brief</button>
+          <button class="btn btn2" id="reset">Reset</button>
+          <span id="msg" role="status"></span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Confidence ratings</h2>
+        <ul class="tiers">
+          <li><span class="dot" style="background:#1f9d55"></span>70% or more: strong pick</li>
+          <li><span class="dot" style="background:#e0a800"></span>55 to 69%: fair pick</li>
+          <li><span class="dot" style="background:#d64545"></span>Under 55%: speculative</li>
+        </ul>
+        <p class="hint">The percentage is Claude's estimate of how likely the outcome is, based on the stats it finds. It isn't a guarantee.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script>
+{
+const LEAGUES=[["epl","English Premier League",1],["ech","EFL Championship",1],["el1","EFL League One",1],["el2","EFL League Two",1],["nl","National League",0],["spl","Scottish Premiership",1],["sch","Scottish Championship",1],["sl1","Scottish League One",1],["sl2","Scottish League Two",0]];
+const BETS=[["res","Match result (home / draw / away)",1],["btts","Both teams to score",1],["o25","Over 2.5 goals",1],["u25","Under 2.5 goals",0],["o15","Over 1.5 goals",0],["dc","Double chance",0],["cs","Clean sheet / win to nil",0],["acc","Suggested accumulator (best 4 to 5 legs)",0]];
+const FACTORS=[["form","Recent form (last 6 results)",1],["avg","Goals scored / conceded per game",1],["ha","Home and away form split",1],["h2h","Head-to-head (past meetings)",1],["news","Team news, injuries, confirmed line-ups",1],["players","Key player form (top scorers)",1],["table","League position and motivation",1]];
+const KEY="fpl-settings-v1";
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const nice=s=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
+
+function renderChecks(el,list,group){
+  el.innerHTML=list.map(([k,l,on])=>'<label class="chk"><input type="checkbox" data-g="'+group+'" value="'+k+'"'+(on?" checked":"")+'><span>'+l+'</span></label>').join("");
+}
+renderChecks($("leagues"),LEAGUES,"lg");
+renderChecks($("bets"),BETS,"bt");
+renderChecks($("factors"),FACTORS,"fc");
+
+const today=iso(new Date());
+$("d1").value=today;$("d2").value=today;
+
+function picked(g,list){
+  const on=[...document.querySelectorAll('input[data-g="'+g+'"]:checked')].map(i=>i.value);
+  return list.filter(x=>on.includes(x[0])).map(x=>x[1]);
+}
+function save(){
+  try{
+    const s={d1:$("d1").value,d2:$("d2").value,t1:$("t1").value,t2:$("t2").value,minc:$("minc").value,on:[...document.querySelectorAll('input[data-g]')].map(i=>[i.dataset.g+":"+i.value,i.checked])};
+    localStorage.setItem(KEY,JSON.stringify(s));
+  }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s)return;
+    ["t1","t2","minc"].forEach(k=>{if(s[k])$(k).value=s[k]});
+    if(s.d1&&s.d1>=today){$("d1").value=s.d1;$("d2").value=s.d2||s.d1}
+    const m=new Map(s.on||[]);
+    document.querySelectorAll('input[data-g]').forEach(i=>{const k=i.dataset.g+":"+i.value;if(m.has(k))i.checked=m.get(k)});
+  }catch(e){}
+}
+
+function build(){
+  const lg=picked("lg",LEAGUES),bt=picked("bt",BETS),fc=picked("fc",FACTORS);
+  const d1=$("d1").value,d2=$("d2").value||d1,t1=$("t1").value,t2=$("t2").value,mc=$("minc").value;
+  $("mincv").textContent=mc+"%";
+  const when=d1===d2?nice(d1):nice(d1)+" to "+nice(d2);
+  const tw=t1===t2?"kicking off at "+t1:"kicking off between "+t1+" and "+t2;
+  $("sum").textContent=lg.length+" leagues, "+bt.length+" bet types, "+when+", "+tw+" (UK time).";
+  let w="";
+  if(!lg.length)w="Pick at least one league.";else if(!bt.length)w="Pick at least one bet type.";else if(d2<d1)w="The end date is before the start date.";else if(t2<t1)w="The latest kick-off is before the earliest.";
+  $("warn").textContent=w;
+  const sh=[];
+  if(bt.some(b=>b.startsWith("Both")))sh.push("both teams to score");
+  if(bt.some(b=>b.startsWith("Over 2.5")))sh.push("over 2.5 goals");
+  if(bt.some(b=>b.startsWith("Under")))sh.push("under 2.5 goals");
+  if(bt.some(b=>b.startsWith("Over 1.5")))sh.push("over 1.5 goals");
+  if(bt.some(b=>b.startsWith("Clean")))sh.push("clean sheet / win to nil");
+  const acc=bt.some(b=>b.startsWith("Suggested"));
+  const bets=bt.filter(b=>!b.startsWith("Suggested"));
+  const t=[
+"Analyse the UK football fixtures "+tw+" (UK time) on "+when+".",
+"",
+"Leagues to cover:",
+...lg.map(x=>"- "+x),
+"",
+"First, find the full fixture list for that window in each league from a current source. Leave out any game that has been moved outside the window, and list those moved games at the end. If a league has no games in the window, say so.",
+"",
+"For every game, research and weigh:",
+...fc.map(x=>"- "+x),
+"Use current-season data from up-to-date sources. If you can't find something (for example confirmed line-ups before they're announced, or head-to-heads), say so briefly rather than guessing.",
+"",
+"Give your picks for these markets:",
+...bets.map(x=>"- "+x),
+"",
+"Confidence rating: for every pick, give a percentage that is your honest estimate of the probability the outcome happens, plus an icon:",
+"🟢 70% or more (strong) · 🟡 55 to 69% (fair) · 🔴 under 55% (speculative).",
+"Be calibrated: most single-match picks should land between 45% and 75%; reserve 75%+ for clear mismatches.",
+"",
+"Output:",
+"1. One table per league: Match | "+bets.map(b=>b.split(" (")[0]).join(" | ")+" | key stats (avg goals per game for each side, last-6 record). Each pick cell shows the pick, the % and the icon.",
+...(sh.length?["2. A shortlist for each of: "+sh.join(", ")+", ranked by confidence and only including picks at "+mc+"% or above, each with a one-line reason drawn from the stats."]:[]),
+"3. A short list of the most confident match-result picks at "+mc+"% or above.",
+...(acc?["4. A suggested 4 to 5 leg accumulator from the highest-confidence picks, with the combined probability (multiply the legs) shown as a %."]:[]),
+"- Then: games to avoid for goals bets, any kick-off times that need double-checking, and the date each league table you used was last updated.",
+"",
+"Keep the write-up tight: tables and one-line reasons, no long preamble. End with a one-line reminder that these are statistical estimates, not guarantees."
+  ];
+  $("out").value=t.join("\n");
+  save();
+}
+
+document.addEventListener("change",e=>{if(e.target.matches("input"))build()});
+$("minc").addEventListener("input",build);
+document.querySelectorAll(".pill").forEach(b=>b.addEventListener("click",()=>{
+  const n=new Date(),p=b.dataset.p;
+  if(p==="sat3"){$("d1").value=iso(n);$("d2").value=iso(n);$("t1").value="15:00";$("t2").value="15:00"}
+  if(p==="today"){$("d1").value=iso(n);$("d2").value=iso(n);$("t1").value="00:00";$("t2").value="23:59"}
+  if(p==="wknd"){const dow=n.getDay();const start=new Date(n);if(dow>=1&&dow<=4)start.setDate(n.getDate()+(5-dow));
+    const mon=new Date(n);mon.setDate(n.getDate()+((1-dow+7)%7||7));if(dow===1)mon.setDate(n.getDate()+7);
+    $("d1").value=iso(start);$("d2").value=iso(mon);$("t1").value="00:00";$("t2").value="23:59"}
+  build();
+}));
+$("copy").addEventListener("click",async()=>{
+  if($("warn").textContent){$("msg").textContent="Fix the warning first.";return}
+  try{await navigator.clipboard.writeText($("out").value);$("msg").textContent="Copied. Paste it into a new Claude chat."}
+  catch(e){$("out").focus();$("out").select();$("msg").textContent="Press Ctrl+C or Cmd+C to copy."}
+});
+$("reset").addEventListener("click",()=>{
+  try{localStorage.removeItem(KEY)}catch(e){}
+  renderChecks($("leagues"),LEAGUES,"lg");renderChecks($("bets"),BETS,"bt");renderChecks($("factors"),FACTORS,"fc");
+  $("d1").value=iso(new Date());$("d2").value=iso(new Date());$("t1").value="15:00";$("t2").value="15:00";$("minc").value=50;
+  $("msg").textContent="Settings reset.";build();
+});
+
+load();build();
+}
+</script>
+</body>
+</html>
